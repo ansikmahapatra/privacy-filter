@@ -190,7 +190,7 @@ class OPF:
         model: str | os.PathLike[str] | None = None,
         context_window_length: int | None = None,
         trim_whitespace: bool = True,
-        device: Literal["cpu", "cuda"] = "cuda",
+        device: Literal["cpu", "cuda", "mps"] | None = None,
         output_mode: Literal["typed", "redacted"] = "typed",
         decode_mode: Literal["viterbi", "argmax"] = "viterbi",
         discard_overlapping_predicted_spans: bool = False,
@@ -206,7 +206,8 @@ class OPF:
             context_window_length: Optional override for the runtime context
                 window length.
             trim_whitespace: Whether to trim whitespace from detected spans.
-            device: Inference device name.
+            device: Inference device name. If None, automatically selects the
+                best available device (cuda, mps, or cpu).
             output_mode: ``"typed"`` to preserve model labels or
                 ``"redacted"`` to collapse them.
             decode_mode: ``"viterbi"`` or ``"argmax"``.
@@ -218,12 +219,14 @@ class OPF:
         Raises:
             ValueError: If ``output_mode`` is unsupported.
         """
+        from ._common.device import get_default_device_name
+
         if output_mode not in OUTPUT_MODES:
             raise ValueError(f"Unsupported output_mode: {output_mode!r}")
         self._checkpoint = resolve_checkpoint_path(model)
         self._context_window_length = context_window_length
         self._trim_whitespace = bool(trim_whitespace)
-        self._device = str(device)
+        self._device = str(device or get_default_device_name())
         self._output_mode = str(output_mode)
         self._discard_overlapping_predicted_spans = bool(
             discard_overlapping_predicted_spans

@@ -52,10 +52,12 @@ def add_checkpoint_arg(parser: object) -> None:
 
 def add_device_arg(parser: object) -> None:
     """Add the shared ``--device`` argument."""
+    from .._common.device import get_default_device_name
+
     parser.add_argument(
         "--device",
         type=str,
-        default="cuda",
+        default=get_default_device_name(),
         help="Device to run on",
     )
 

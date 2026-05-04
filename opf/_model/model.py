@@ -750,8 +750,8 @@ class MLPBlock(torch.nn.Module):
         expert_indices = experts.indices
         expert_weights = expert_weights / self.experts_per_token
         experts_per_token_eff = self.experts_per_token
-        not_running_on_cpu = t.device.type != "cpu"
-        use_triton = get_env_bool("OPF_MOE_TRITON", default=not_running_on_cpu)
+        is_cuda = t.device.type == "cuda"
+        use_triton = get_env_bool("OPF_MOE_TRITON", default=is_cuda)
         if use_triton:
             _require_triton()
 
